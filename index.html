@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App MVP</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.quiz-container {
+    background: white;
+    padding: 25px;
+    width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+h2 {
+    margin-bottom: 15px;
+}
+button {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.answer-btn {
+    background: #e0e7ff;
+}
+.answer-btn:hover {
+    background: #c7d2fe;
+}
+#next-btn {
+    background: #4f46e5;
+    color: white;
+    display: none;
+}
+#next-btn:hover {
+    background: #4338ca;
+}
+#restart-btn {
+    background: #10b981;
+    color: white;
+    display: none;
+}
+.score {
+    margin-top: 10px;
+    font-weight: bold;
+}
+.correct {
+    background: #22c55e !important;
+    color: white;
+}
+.wrong {
+    background: #ef4444 !important;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h2 id="question">Вопрос</h2>
+    <div id="answers"></div>
+    <button id="next-btn">Следующий вопрос</button>
+    <button id="restart-btn">Начать заново</button>
+    <div class="score" id="score"></div>
+</div>
+
+<script>
+const questions = [
+    {
+        question: "Столица Франции?",
+        answers: ["Берлин", "Мадрид", "Париж", "Рим"],
+        correct: 2
+    },
+    {
+        question: "5 + 7 = ?",
+        answers: ["10", "12", "14", "11"],
+        correct: 1
+    },
+    {
+        question: "HTML используется для?",
+        answers: ["Дизайна", "Структуры сайта", "Базы данных", "Игры"],
+        correct: 1
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+
+const questionElement = document.getElementById("question");
+const answersElement = document.getElementById("answers");
+const nextButton = document.getElementById("next-btn");
+const restartButton = document.getElementById("restart-btn");
+const scoreElement = document.getElementById("score");
+
+function startQuiz() {
+    currentQuestionIndex = 0;
+    score = 0;
+    restartButton.style.display = "none";
+    nextButton.style.display = "none";
+    scoreElement.innerHTML = "";
+    showQuestion();
+}
+
+function showQuestion() {
+    resetState();
+    let currentQuestion = questions[currentQuestionIndex];
+    questionElement.innerHTML = currentQuestion.question;
+
+    currentQuestion.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.innerHTML = answer;
+        button.classList.add("answer-btn");
+        button.addEventListener("click", () => selectAnswer(index));
+        answersElement.appendChild(button);
+    });
+}
+
+function resetState() {
+    nextButton.style.display = "none";
+    while (answersElement.firstChild) {
+        answersElement.removeChild(answersElement.firstChild);
+    }
+}
+
+function selectAnswer(index) {
+    const correctIndex = questions[currentQuestionIndex].correct;
+    const buttons = answersElement.children;
+
+    if (index === correctIndex) {
+        score++;
+        buttons[index].classList.add("correct");
+    } else {
+        buttons[index].classList.add("wrong");
+        buttons[correctIndex].classList.add("correct");
+    }
+
+    Array.from(buttons).forEach(button => {
+        button.disabled = true;
+    });
+
+    nextButton.style.display = "block";
+}
+
+nextButton.addEventListener("click", () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < questions.length) {
+        showQuestion();
+    } else {
+        showScore();
+    }
+});
+
+function showScore() {
+    resetState();
+    questionElement.innerHTML = "Тест завершён!";
+    scoreElement.innerHTML = "Ваш результат: " + score + " из " + questions.length;
+    restartButton.style.display = "block";
+}
+
+restartButton.addEventListener("click", startQuiz);
+
+startQuiz();
+</script>
+
+</body>
+</html>
